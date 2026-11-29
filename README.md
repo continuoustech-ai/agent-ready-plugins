@@ -1,7 +1,7 @@
 # agent-ready-plugins
 
 Plugins for Kanvi (by AgentsAI), for Claude Code (Claude), Antigravity (Gemini) and Codex (GPT). This repository
-holds only plugin files: no code, no secrets.
+holds only plugin files (and one build script for the OpenAI upload): no server code, no secrets.
 
 **Website:** https://api.kanvi.agentsai.in (what it is, the docs at `/docs`, your API key at `/keys`).
 
@@ -18,7 +18,7 @@ plugins/kanvi/
   .antigravity-plugin/plugin.json                     Antigravity: name, version, suggested prompts
   mcp_config.json                                     Antigravity: the MCP server URL; the key (ARD_API_KEY) is sent as X-API-Key
   plugin.json                                         Codex: name, version, listing details (Agent Plugins format)
-  mcp.json                                            Codex: the MCP server URL; declares an API key sent as a Bearer token
+  mcp.json                                            Codex: the MCP server URL; ChatGPT (the OpenAI upload): sign-in (OAuth, DCR)
   skills/kanvi/SKILL.md                               the skill (all three apps): the rules for every trade
   skills/kanvi/home-services.md                       the skill: plumbing, HVAC, electrical (read when needed)
   skills/kanvi/visit-businesses.md                    the skill: businesses the person goes to (read when needed)
@@ -63,6 +63,8 @@ To keep the skill as well, install the plugin too and turn off its server (`/mcp
 
 ### Troubleshooting (Claude Code)
 
+- **1.8.0:** the skill's reconnect steps name no app (they point to the docs); nothing to do. Auto-update gets it;
+  otherwise `/plugin marketplace update agents-ai`.
 - **1.7.2:** the skill no longer contains setup steps (they are in the docs, "Set up the skill"). Auto-update gets it;
   otherwise `/plugin marketplace update agents-ai`.
 - **Sign-in instead of a key (1.7.1):** the plugin no longer asks for an API key; you sign in (step 3). After the
@@ -193,6 +195,21 @@ Same flow as our other repositories: a branch, a pull request to `main`, the lea
 
 Also raise `version` when the server URL or the sign-in or key setting changes, and change it in `.mcp.json`, `mcp_config.json`
 and `mcp.json` (and in the Codex install command above).
+
+## OpenAI plugin directory (maintainers)
+
+OpenAI takes a ZIP uploaded to its plugin portal, not this repository. Build it from the repository root:
+
+```
+python scripts/build_openai_zip.py
+```
+
+It writes `dist/kanvi-<version>-openai.zip` (`dist/` is not committed) with only OpenAI's files at the archive root:
+`plugin.json`, `mcp.json`, `skills/`, `assets/`. It leaves out the Claude and Antigravity manifests and the plugin's
+`README.md` (it gives Claude install steps), and writes `/` in paths (PowerShell 5.1's `Compress-Archive` writes `\`,
+which the portal rejects). It stops on a listing field over OpenAI's limits, and when the skill's `version` differs
+from the plugin's (copy the skill first). Raise `version` before each new upload; the portal refuses a version it
+already has.
 
 ## Official MCP Registry (maintainers)
 
