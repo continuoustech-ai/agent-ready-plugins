@@ -10,8 +10,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Kanvi",
-        "shortDescription": "Find Texas home-repair pros",
-        "longDescription": "Ranked local plumbers, HVAC companies and electricians in Texas, from public records (licenses, permits) and the businesses' own websites. Describe the problem and a ZIP code or city to get phone numbers, websites, booking links, license status and recent permitted work. Sign in with a free Kanvi account (your email); no API key needed.",
+        "shortDescription": "Find & Reach Local Businesses",
+        "longDescription": "Ranked local plumbers, HVAC companies and electricians in Texas, from public records (licenses, permits) and the businesses' own websites. Describe the problem and a ZIP code or city to get phone numbers, websites, booking links, license status and recent permitted work. Sign in with a Kanvi account (your email); no API key needed.",
         "developerName": "Continuous Tech",
         "category": "Productivity",
         "capabilities": ["Read"],
@@ -82,7 +82,7 @@
       },
       "publication": {
         "countries": ["US"],
-        "release_notes": "First release in ChatGPT: find plumbers, HVAC companies and electricians in Texas by problem and ZIP code or city, with phone numbers, websites, booking links, license status and caveats from public records. Sign in with a free Kanvi account."
+        "release_notes": "First release in ChatGPT: find plumbers, HVAC companies and electricians in Texas by problem and ZIP code or city, with phone numbers, websites, booking links, license status and caveats from public records. Sign in with a Kanvi account."
       }
     }
   }
