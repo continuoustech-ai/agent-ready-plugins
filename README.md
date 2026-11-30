@@ -1,7 +1,7 @@
 # agent-ready-plugins
 
 Plugins for Kanvi (by AgentsAI), for Claude Code (Claude), Antigravity (Gemini) and Codex (GPT). This repository
-holds only plugin files: no code, no secrets.
+holds only plugin files (and one build script for the OpenAI upload): no server code, no secrets.
 
 **Website:** https://api.kanvi.agentsai.in (what it is, the docs at `/docs`, your API key at `/keys`).
 
@@ -13,19 +13,20 @@ holds only plugin files: no code, no secrets.
 .claude-plugin/marketplace.json                       the catalogue: lists the plugins in this repository (Claude Code, Codex)
 plugins/kanvi/
   .claude-plugin/plugin.json                          Claude Code: name, version, listing details (icon, privacy, terms, docs)
-  assets/icon.png                                     the listing icon (1024 x 1024 PNG)
+  assets/icon.png                                     the listing icon for Claude and OpenAI (1024 x 1024 PNG)
+  assets/logo.png                                     Antigravity: the listing logo (1024 x 1024 PNG, 10% transparent padding)
   .mcp.json                                           Claude Code: the MCP server URL; sign-in (OAuth), no key
-  .antigravity-plugin/plugin.json                     Antigravity: name, version, suggested prompts
-  mcp_config.json                                     Antigravity: the MCP server URL; the key (ARD_API_KEY) is sent as X-API-Key
+  .antigravity-plugin/plugin.json                     Antigravity: name, version, logo, suggested prompts
+  mcp_config.json                                     Antigravity: the MCP server URL; sign-in (OAuth), no key
   plugin.json                                         Codex: name, version, listing details (Agent Plugins format)
-  mcp.json                                            Codex: the MCP server URL; declares an API key sent as a Bearer token
+  mcp.json                                            Codex: the MCP server URL; ChatGPT (the OpenAI upload): sign-in (OAuth, DCR)
   skills/kanvi/SKILL.md                               the skill (all three apps): the rules for every trade
   skills/kanvi/home-services.md                       the skill: plumbing, HVAC, electrical (read when needed)
   skills/kanvi/visit-businesses.md                    the skill: businesses the person goes to (read when needed)
 ```
 
-All three apps use the same skill and the same server; only the manifest and the way you connect differ (Claude:
-sign-in; Antigravity and Codex: an API key). Each
+All three apps use the same skill and the same server; only the manifest and the way you connect differ (Claude,
+Antigravity and ChatGPT: sign-in; Codex: an API key). Each
 app reads only its own files: Antigravity ignores `plugin.json` and `mcp.json`, and Codex uses them instead of
 Claude's `.mcp.json`.
 
@@ -63,6 +64,8 @@ To keep the skill as well, install the plugin too and turn off its server (`/mcp
 
 ### Troubleshooting (Claude Code)
 
+- **1.8.0:** the skill's reconnect steps name no app (they point to the docs); nothing to do. Auto-update gets it;
+  otherwise `/plugin marketplace update agents-ai`.
 - **1.7.2:** the skill no longer contains setup steps (they are in the docs, "Set up the skill"). Auto-update gets it;
   otherwise `/plugin marketplace update agents-ai`.
 - **Sign-in instead of a key (1.7.1):** the plugin no longer asks for an API key; you sign in (step 3). After the
@@ -86,7 +89,7 @@ To keep the skill as well, install the plugin too and turn off its server (`/mcp
 
 ## Install in Antigravity (Gemini)
 
-You need: the Antigravity CLI (`agy`) and an API key (`ard_...`) from https://api.kanvi.agentsai.in/keys.
+You need: the Antigravity CLI (`agy`) and an email address. No API key: you sign in.
 
 1. Install the CLI if you do not have it (Windows PowerShell: `irm https://antigravity.google/cli/install.ps1 | iex`;
    other systems: Antigravity's Getting Started page). Open a new terminal and check: `agy --version`.
@@ -97,19 +100,31 @@ git clone https://github.com/continuoustech-ai/agent-ready-plugins.git
 agy plugin install agent-ready-plugins/plugins/kanvi
 ```
 
-   Do not use `agy plugin import claude` for this plugin: it drops the key setting and every call fails with 401.
-3. The plugin installs switched off until the key is set. Run `agy`, type `/plugin`, open **Installed**, select
-   `kanvi`, press **Space** and enter your API key. (Desktop app: Customizations, then Plugins.)
+3. Sign in: run `agy`, type `/plugin`, expand `kanvi` under **Installed** and choose **Sign in**. Your browser opens:
+   sign in with your email (we send a link), accept the terms and allow Antigravity. (Desktop app: Customizations,
+   **Installed**, **MCP Servers**, `kanvi`, **Authenticate**.) 30 calls a minute and 1,000 a day for the account.
+   Until you sign in, the skill is there but Kanvi's tools are not.
 4. Check: `agy plugin list` shows `kanvi` as enabled. Pick a Gemini model, then ask, for example:
    "My water heater is leaking, I'm in 78704". Antigravity may ask you to approve each tool call until you allow the
    tools.
 5. Updates: there is no auto-update from this repository. `git pull` in your copy, then
-   `agy plugin uninstall kanvi` and install again (step 2); you may be asked for the key again.
-6. New address (1.6.0): the server is now `https://api.kanvi.agentsai.in/mcp`. `git pull`, then uninstall and
+   `agy plugin uninstall kanvi` and install again (step 2).
+6. Sign-in instead of a key (1.8.0): the plugin no longer asks for an API key. `git pull`, uninstall and install
+   again (step 5), then sign in (step 3). Your key still works for a server you add yourself (below).
+7. New address (1.6.0): the server is now `https://api.kanvi.agentsai.in/mcp`. `git pull`, then uninstall and
    install again (step 5). The old address keeps working.
-7. Renamed to Kanvi (1.5.0): the old plugin was `agent-ready-directory` (or `agents-ai` in a pre-release). After
+8. Renamed to Kanvi (1.5.0): the old plugin was `agent-ready-directory` (or `agents-ai` in a pre-release). After
    `git pull`, run `agy plugin uninstall agent-ready-directory` (or `agents-ai`), then install the new folder
-   (step 2) and set the key again (step 3).
+   (step 2) and sign in (step 3).
+
+### Use an API key instead (developers, Antigravity)
+
+The plugin signs in; it does not take a key. To use a key (`ard_...`, made at https://api.kanvi.agentsai.in/keys,
+shown **once**), add the server yourself:
+
+```
+agy mcp add --header "Authorization: Bearer ard_..." kanvi-key https://api.kanvi.agentsai.in/mcp
+```
 
 ## Install in Codex (GPT)
 
@@ -193,6 +208,21 @@ Same flow as our other repositories: a branch, a pull request to `main`, the lea
 
 Also raise `version` when the server URL or the sign-in or key setting changes, and change it in `.mcp.json`, `mcp_config.json`
 and `mcp.json` (and in the Codex install command above).
+
+## OpenAI plugin directory (maintainers)
+
+OpenAI takes a ZIP uploaded to its plugin portal, not this repository. Build it from the repository root:
+
+```
+python scripts/build_openai_zip.py
+```
+
+It writes `dist/kanvi-<version>-openai.zip` (`dist/` is not committed) with only OpenAI's files at the archive root:
+`plugin.json`, `mcp.json`, `skills/`, `assets/icon.png`. It leaves out the Claude and Antigravity files (manifests,
+`assets/logo.png`) and the plugin's `README.md` (Claude and Antigravity install steps), and writes `/` in paths
+(PowerShell 5.1's `Compress-Archive` writes `\`, which the portal rejects). It stops on a listing field over OpenAI's
+limits, and when the skill's `version` differs from the plugin's (copy the skill first). Raise `version` before each
+new upload; the portal refuses a version it already has.
 
 ## Official MCP Registry (maintainers)
 

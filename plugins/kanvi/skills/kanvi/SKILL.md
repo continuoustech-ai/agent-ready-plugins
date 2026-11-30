@@ -1,6 +1,6 @@
 ---
 name: kanvi
-version: 1.7.2
+version: 1.8.0
 description: Find local service businesses in Texas with the Kanvi MCP tools (kanvi) - plumbers, AC and heating (HVAC) companies and electricians today; list_services names every trade covered. Use when someone in Texas describes a home repair problem ("water heater leaking", "AC blowing warm", "outlets dead") or asks about a local business by name (its phone, license, website, booking link, how to reach it).
 ---
 
@@ -165,10 +165,11 @@ Errors read `code: message`.
   https://api.kanvi.agentsai.in/keys (signed in with the same email), then ask again.
 - `blocked`, `no_key`, `bad_key`, or the directory's tools are missing or will not connect: the sign-in or the API
   key is missing, expired or turned off. Tell the person how to reconnect:
-  - Claude Code: `/mcp`, select the kanvi server (`plugin:kanvi:kanvi` with the plugin), then **Authenticate**.
-  - Claude apps (web, Desktop, mobile): connect Kanvi again in Settings > Connectors.
-  - Antigravity (the plugin settings) or Codex (the `ARD_API_KEY` environment variable, then restart it): check the
-    key at https://api.kanvi.agentsai.in/keys and set it again.
+  - Connected by sign-in: sign in to Kanvi again where they added it (the app's connector, plugin or MCP server
+    settings).
+  - Connected with an API key: check the key at https://api.kanvi.agentsai.in/keys and set it again where they
+    entered it, then restart the app.
+  - The steps for each app are in Kanvi's docs: https://api.kanvi.agentsai.in/docs.
   Say the directory is not connected. Never present results from other sources as if they came from the directory.
 - Anything else: say the directory is not answering right now. Never make up results to fill the gap.
 
