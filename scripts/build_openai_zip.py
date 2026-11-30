@@ -1,7 +1,8 @@
 """Build the ZIP to upload to OpenAI's plugin portal: dist/kanvi-<version>-openai.zip.
 
-Only OpenAI's files, at the archive root: plugin.json, mcp.json, skills/, assets/. Other apps' manifests
-(.claude-plugin/, .antigravity-plugin/, .mcp.json, mcp_config.json) and README.md (Claude install steps) stay out.
+Only OpenAI's files, at the archive root: plugin.json, mcp.json, skills/, assets/icon.png. Other apps' files
+(.claude-plugin/, .antigravity-plugin/, .mcp.json, mcp_config.json, Antigravity's assets/logo.png) and README.md
+(Claude and Antigravity install steps) stay out.
 Paths use "/" (PowerShell 5.1's Compress-Archive writes "\", which the portal rejects). Usage, from the repository root:
     python scripts/build_openai_zip.py
 """
@@ -12,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugins" / "kanvi"
-FILES = ["plugin.json", "mcp.json"]
-DIRS = ["skills", "assets"]
+FILES = ["plugin.json", "mcp.json", "assets/icon.png"]   # icon.png: the logo and composerIcon in plugin.json
+DIRS = ["skills"]
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)   # same bytes for the same files
 
 
@@ -43,8 +44,8 @@ def check(manifest: dict) -> None:
         if not ui.get(key) or len(ui[key]) > limit:
             fail(f"interface.{key} is missing or over {limit} characters")
     for key in ("logo", "composerIcon"):
-        if not (PLUGIN / str(ui.get(key, "-"))).is_file():
-            fail(f"interface.{key} does not point to a file in the plugin")
+        if Path(str(ui.get(key, "-"))).as_posix().removeprefix("./") not in FILES:
+            fail(f"interface.{key} must be one of the files in the ZIP ({', '.join(FILES)})")
     skill = (PLUGIN / "skills" / "kanvi" / "SKILL.md").read_text(encoding="utf-8")
     skill_version = next((l.split(":", 1)[1].strip() for l in skill.splitlines() if l.startswith("version:")), None)
     if skill_version != manifest["version"]:   # copy the skill from the directory's main first

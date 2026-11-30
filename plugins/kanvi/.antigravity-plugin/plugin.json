@@ -4,6 +4,7 @@
   "version": "1.8.0",
   "description": "Find plumbers, HVAC companies and electricians in Texas",
   "author": { "name": "Continuous Tech" },
+  "logo": "assets/logo.png",
   "suggestedPrompts": [
     "My water heater is leaking, I'm in 78704",
     "My AC is blowing warm air, I'm in Round Rock",
