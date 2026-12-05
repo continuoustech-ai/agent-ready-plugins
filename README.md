@@ -23,7 +23,16 @@ plugins/kanvi/
   skills/kanvi/SKILL.md                               the skill (all three apps): the rules for every trade
   skills/kanvi/home-services.md                       the skill: plumbing, HVAC, electrical (read when needed)
   skills/kanvi/visit-businesses.md                    the skill: businesses the person goes to (read when needed)
+claude/kanvi/                                         the Claude plugin directory submission (Claude files only)
+  .claude-plugin/plugin.json                          same as plugins/kanvi's, but the icon is .claude-plugin/icon.png
+  .claude-plugin/icon.png                             the listing icon (512 x 512 PNG)
+  .mcp.json, README.md, skills/kanvi/                 copies of plugins/kanvi's (README without Antigravity)
 ```
+
+`claude/kanvi/` exists because the Claude plugin directory accepts only Claude's own files from an unverified
+organization: Codex's `mcp.json` (its OAuth block) blocks a submission of `plugins/kanvi`. Submit the folder link
+`https://github.com/continuoustech-ai/agent-ready-plugins/tree/main/claude/kanvi`. The catalogue still lists
+`plugins/kanvi`, because Codex reads the same catalogue.
 
 All three apps use the same skill and the same server; only the manifest and the way you connect differ (Claude,
 Antigravity and ChatGPT: sign-in; Codex: an API key). Each
@@ -40,13 +49,13 @@ You need: Claude Code and an email address. No API key: you sign in.
 
 ```
 /plugin marketplace add continuoustech-ai/agent-ready-plugins
-/plugin install kanvi@agents-ai
+/plugin install kanvi@continuoustech
 ```
 
 3. Sign in: `/mcp`, select `plugin:kanvi:kanvi` (it shows as needing authentication), **Authenticate**. Your browser
    opens: sign in with your email (we send a link), accept the terms and allow Claude Code. 30 calls a minute and
    1,000 a day for the account.
-4. Turn on updates: `/plugin`, then **Marketplaces**, select `agents-ai`, **Enable auto-update**.
+4. Turn on updates: `/plugin`, then **Marketplaces**, select `continuoustech`, **Enable auto-update**.
 5. Check: `/mcp` lists `plugin:kanvi:kanvi` as connected. Then ask, for example:
    "My water heater is leaking, I'm in 78704".
 
@@ -64,17 +73,20 @@ To keep the skill as well, install the plugin too and turn off its server (`/mcp
 
 ### Troubleshooting (Claude Code)
 
+- **Catalogue renamed to `continuoustech`:** it was `agents-ai`, and updates no longer reach that name. Run
+  `/plugin uninstall kanvi@agents-ai`, `/plugin marketplace remove agents-ai`, then the two commands in step 2, sign
+  in again (step 3) and turn on auto-update (step 4).
 - **1.8.0:** the skill's reconnect steps name no app (they point to the docs); nothing to do. Auto-update gets it;
-  otherwise `/plugin marketplace update agents-ai`.
+  otherwise `/plugin marketplace update continuoustech`.
 - **1.7.2:** the skill no longer contains setup steps (they are in the docs, "Set up the skill"). Auto-update gets it;
-  otherwise `/plugin marketplace update agents-ai`.
+  otherwise `/plugin marketplace update continuoustech`.
 - **Sign-in instead of a key (1.7.1):** the plugin no longer asks for an API key; you sign in (step 3). After the
   update, `/mcp`, select `plugin:kanvi:kanvi`, **Authenticate** once. The key you entered before is no longer used by
   the plugin (it still works for a server you add yourself, above).
 - **1.6.1:** the skill describes the new result order (in the place, then nearby, then businesses serving the area
-  from farther away). Auto-update gets it; otherwise `/plugin marketplace update agents-ai`.
+  from farther away). Auto-update gets it; otherwise `/plugin marketplace update continuoustech`.
 - **New address (1.6.0):** the server is now `https://api.kanvi.agentsai.in/mcp`. With auto-update on, nothing to do;
-  otherwise `/plugin marketplace update agents-ai`, then restart Claude Code. The old address keeps working.
+  otherwise `/plugin marketplace update continuoustech`, then restart Claude Code. The old address keeps working.
 - **Renamed to Kanvi (1.5.0):** the plugin was `agent-ready-directory` from the marketplace `agent-ready`. Remove the old one and install the new one:
   `/plugin uninstall agent-ready-directory@agent-ready`, `/plugin marketplace remove agent-ready`, then the two commands
   in step 2, and sign in (step 3). A server you added by hand: `claude mcp remove agent-ready-directory`. Installed a
@@ -141,7 +153,7 @@ In the Codex CLI the plugin gives the skill, but it cannot ask for the API key, 
 
 ```
 codex plugin marketplace add continuoustech-ai/agent-ready-plugins
-codex plugin add kanvi@agents-ai
+codex plugin add kanvi@continuoustech
 ```
 
 3. Save your key in the environment variable `ARD_API_KEY`. Windows: `setx ARD_API_KEY "ard_..."`, then close every
@@ -155,7 +167,7 @@ codex mcp add kanvi --url https://api.kanvi.agentsai.in/mcp --bearer-token-env-v
 
 5. Check: start `codex`, type `/mcp`: `kanvi` shows as connected (5 tools). Then ask, for example:
    "My water heater is leaking, I'm in 78704".
-6. Updates: `codex plugin marketplace upgrade agents-ai`, then `codex plugin add kanvi@agents-ai`.
+6. Updates: `codex plugin marketplace upgrade continuoustech`, then `codex plugin add kanvi@continuoustech`.
 7. New address (1.6.0): the server is now `https://api.kanvi.agentsai.in/mcp`. A server added by hand before keeps
    working on the old address; to move it, `codex mcp remove kanvi`, then step 4 again.
 8. Renamed to Kanvi (1.5.0): the old names were `agent-ready-directory` (plugin and server) and `agent-ready`
@@ -166,6 +178,8 @@ codex mcp add kanvi --url https://api.kanvi.agentsai.in/mcp --bearer-token-env-v
 
 ### Troubleshooting (Codex)
 
+- **Catalogue renamed to `continuoustech`:** it was `agents-ai`. Run `codex plugin remove kanvi@agents-ai` and
+  `codex plugin marketplace remove agents-ai`, then step 2. The server you added (step 4) and your key stay.
 - **`/mcp` shows `kanvi: failed`; F2 shows "Environment variable ARD_API_KEY ... is not set":**
   Codex keeps a background service running between sessions, and it started before your key was set. In a terminal
   where the key is set (`if ($env:ARD_API_KEY) { "ok" }` in PowerShell), quit Codex, run
@@ -175,7 +189,7 @@ codex mcp add kanvi --url https://api.kanvi.agentsai.in/mcp --bearer-token-env-v
   `$env:ARD_API_KEY = [Environment]::GetEnvironmentVariable("ARD_API_KEY", "User")`.
 - **`bad_key`:** the key is mistyped or revoked; make a new one at
   https://api.kanvi.agentsai.in/keys and set it again (step 3).
-- **Uninstall:** `codex plugin remove kanvi@agents-ai`, `codex plugin marketplace remove agents-ai`,
+- **Uninstall:** `codex plugin remove kanvi@continuoustech`, `codex plugin marketplace remove continuoustech`,
   `codex mcp remove kanvi`.
 
 Note (all apps): the `report_issue` tool writes a real report to the directory's database. When testing it, say it is
@@ -186,13 +200,16 @@ a test.
 Same flow as our other repositories: a branch, a pull request to `main`, the lead merges.
 
 1. Edit the files. The skill's source is the directory repository (`agent/skill/kanvi/`: `SKILL.md`,
-   `home-services.md`, `visit-businesses.md`); copy all three into `plugins/kanvi/skills/kanvi/`
-   unchanged, never edit them only here. The skill's `version` (in `SKILL.md`) must match the directory's `main`:
+   `home-services.md`, `visit-businesses.md`); copy all three into `plugins/kanvi/skills/kanvi/` and
+   `claude/kanvi/skills/kanvi/` unchanged, never edit them only here. The skill's `version` (in `SKILL.md`) must match the directory's `main`:
    plugins and the website (`/SKILL.md`) then give users the same skill.
-2. **Raise `version`** in all three manifests, `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json` and
-   `plugin.json` (for example 1.5.0 -> 1.6.0). Without a new version, Claude Code and Codex users keep their old copy.
+2. **Raise `version`** in all four manifests, `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json` and
+   `plugin.json` in `plugins/kanvi/`, and `claude/kanvi/.claude-plugin/plugin.json` (for example 1.5.0 -> 1.6.0). Without a new version, Claude Code and Codex users keep their old copy.
 3. Check from the repository root:
    - `claude plugin validate .` (the marketplace; the last line reads `Validation passed`)
+   - `claude plugin validate --strict claude/kanvi` (the directory submission; it must report nothing)
+   - `diff -r plugins/kanvi/skills claude/kanvi/skills` and `diff plugins/kanvi/.mcp.json claude/kanvi/.mcp.json`
+     (both must print nothing)
    - `claude plugin validate --strict plugins/kanvi` (the plugin, with the plugin directory's own checks; it must
      report nothing)
    - `agy plugin validate plugins/kanvi` (passes with three expected warnings: Antigravity ignores
@@ -200,13 +217,13 @@ Same flow as our other repositories: a branch, a pull request to `main`, the lea
 4. Try it before the pull request: in Claude Code, in a new folder, `/plugin marketplace add <path to this
    repository>`, install, ask a few questions; in Antigravity, `agy plugin install <path>/plugins/kanvi`,
    turn it on, ask the same questions; in Codex, `codex plugin marketplace add <path to this repository>`,
-   `codex plugin add kanvi@agents-ai`, ask the same questions.
+   `codex plugin add kanvi@continuoustech`, ask the same questions.
 5. Pull request; the lead merges.
-6. Claude Code users get it through auto-update, or with `/plugin marketplace update agents-ai` and then
+6. Claude Code users get it through auto-update, or with `/plugin marketplace update continuoustech` and then
    `/reload-plugins`. Antigravity users pull and reinstall (see above). Codex users run
-   `codex plugin marketplace upgrade agents-ai` and install again.
+   `codex plugin marketplace upgrade continuoustech` and install again.
 
-Also raise `version` when the server URL or the sign-in or key setting changes, and change it in `.mcp.json`, `mcp_config.json`
+Also raise `version` when the server URL or the sign-in or key setting changes, and change it in `.mcp.json` (both folders), `mcp_config.json`
 and `mcp.json` (and in the Codex install command above).
 
 ## OpenAI plugin directory (maintainers)

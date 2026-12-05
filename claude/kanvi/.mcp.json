@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kanvi": {
+      "type": "http",
+      "url": "https://api.kanvi.agentsai.in/mcp"
+    }
+  }
+}

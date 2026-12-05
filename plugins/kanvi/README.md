@@ -24,7 +24,7 @@ The plugin runs nothing on your computer. It has no hooks, scripts or commands.
 
   ```
   /plugin marketplace add continuoustech-ai/agent-ready-plugins
-  /plugin install kanvi@agents-ai
+  /plugin install kanvi@continuoustech
   ```
 
 - **Antigravity:** from the Marketplace, or from a copy of this repository:
